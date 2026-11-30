@@ -19,9 +19,17 @@
       <div class="col-12 col-sm-6 col-lg-4 col-xl-3">
         <div class="card shadow-sm border-0 h-100 rounded-3 p-3 bg-white text-center d-flex flex-column justify-content-between">
           <div>
+            <div class="d-flex justify-content-end mb-1">
+              {% if pat.ativo %}
+                <span class="badge bg-success bg-opacity-10 text-success border border-success small">Ativo</span>
+              {% else %}
+                <span class="badge bg-secondary bg-opacity-10 text-secondary border border-secondary small">Oculto</span>
+              {% endif %}
+            </div>
+
             <div class="mx-auto rounded p-2 mb-3 bg-light d-flex align-items-center justify-content-center" style="width: 100px; height: 100px;">
               {% if pat.logotipo_url %}
-                <img src="{{ pat.logotipo_url }}" alt="Logo {{ pat.nome }}" class="w-100 h-100 object-fit-contain">
+                <img src="{{ pat.logotipo_url }}" alt="Logo {{ pat.nome }}" class="w-100 h-100 object-fit-contain" loading="lazy">
               {% else %}
                 <span class="fs-4 fw-bold text-muted">{{ pat.nome|slice:":2"|upper }}</span>
               {% endif %}
@@ -30,7 +38,7 @@
             <h5 class="fw-bold mb-1">{{ pat.nome }}</h5>
             
             {% if pat.link_externo %}
-              <a href="{{ pat.link_externo }}" target="_blank" class="small text-decoration-none text-primary fw-semibold d-inline-block mb-3">
+              <a href="{{ pat.link_externo }}" target="_blank" rel="noopener noreferrer" class="small text-decoration-none text-primary fw-semibold d-inline-block mb-3">
                 <i class="bi bi-link-45deg"></i> Ver Instagram/Link
               </a>
             {% else %}
@@ -38,13 +46,39 @@
             {% endif %}
           </div>
 
-          <div class="pt-2 border-top">
-            <form method="POST" action="{% url 'core:patrocinador_delete' pat.id %}" onsubmit="return confirm('Deseja realmente remover o patrocinador {{ pat.nome }}?');">
-              {% csrf_token %}
-              <button type="submit" class="btn btn-sm btn-outline-danger w-100 d-flex align-items-center justify-content-center gap-1">
-                <i class="bi bi-trash"></i> Remover
-              </button>
-            </form>
+          <div class="pt-2 border-top d-flex gap-2">
+            <a href="{% url 'core:patrocinador_edit' pat.id %}" class="btn btn-sm btn-outline-primary flex-fill d-flex align-items-center justify-content-center gap-1">
+              <i class="bi bi-pencil"></i> Editar
+            </a>
+            <button type="button" class="btn btn-sm btn-outline-danger flex-fill d-flex align-items-center justify-content-center gap-1" data-bs-toggle="modal" data-bs-target="#modalExcluirPat{{ forloop.counter }}">
+              <i class="bi bi-trash"></i> Remover
+            </button>
+          </div>
+        </div>
+
+        <!-- Modal de Confirmação de Exclusão -->
+        <div class="modal fade" id="modalExcluirPat{{ forloop.counter }}" tabindex="-1" aria-hidden="true">
+          <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+              <div class="modal-header">
+                <h5 class="modal-title fw-bold text-danger">
+                  <i class="bi bi-exclamation-triangle me-1"></i> Remover Patrocinador
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+              </div>
+              <div class="modal-body">
+                <p class="mb-0">Deseja realmente remover o patrocinador <strong>{{ pat.nome }}</strong>?</p>
+              </div>
+              <div class="modal-footer">
+                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancelar</button>
+                <form method="POST" action="{% url 'core:patrocinador_delete' pat.id %}" class="d-inline">
+                  {% csrf_token %}
+                  <button type="submit" class="btn btn-danger btn-sm">
+                    <i class="bi bi-trash"></i> Sim, Remover
+                  </button>
+                </form>
+              </div>
+            </div>
           </div>
         </div>
       </div>

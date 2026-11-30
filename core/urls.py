@@ -22,6 +22,7 @@ urlpatterns = [
     # Gestão de Patrocinadores
     path('painel/patrocinadores/', views_painel.patrocinador_list, name='patrocinador_list'),
     path('painel/patrocinadores/novo/', views_painel.patrocinador_create, name='patrocinador_create'),
+    path('painel/patrocinadores/<str:patrocinador_id>/editar/', views_painel.patrocinador_edit, name='patrocinador_edit'),
     path('painel/patrocinadores/<str:patrocinador_id>/excluir/', views_painel.patrocinador_delete, name='patrocinador_delete'),
 
     # Solicitações de Adoção
@@ -33,6 +34,11 @@ urlpatterns = [
     path('painel/voluntarios/', views_painel.voluntario_list, name='voluntario_list'),
     path('painel/voluntarios/<str:voluntario_id>/status/', views_painel.voluntario_update_status, name='voluntario_update_status'),
     path('painel/voluntarios/<str:voluntario_id>/excluir/', views_painel.voluntario_delete, name='voluntario_delete'),
+
+    # Gestão de Administradores (Firebase)
+    path('painel/administradores/', views_painel.admin_list, name='admin_list'),
+    path('painel/administradores/alterar-senha/', views_painel.admin_change_password, name='admin_change_password'),
+    path('painel/administradores/<str:username>/excluir/', views_painel.admin_delete, name='admin_delete'),
 
     # Configurações e Textos da ONG
     path('painel/configuracoes/', views_painel.painel_configuracoes, name='painel_configuracoes'),

@@ -218,3 +218,89 @@ class SolicitacaoVoluntarioForm(forms.Form):
     website_url = forms.CharField(required=False, widget=forms.HiddenInput())
 
 
+class AdminCreateForm(forms.Form):
+    username = forms.CharField(
+        label='Usuário de Acesso',
+        min_length=3,
+        max_length=50,
+        widget=forms.TextInput(attrs={
+            'class': 'form-control',
+            'placeholder': 'Ex: maria.ong',
+            'required': True,
+        })
+    )
+    nome = forms.CharField(
+        label='Nome de Exibição',
+        max_length=80,
+        required=False,
+        widget=forms.TextInput(attrs={
+            'class': 'form-control',
+            'placeholder': 'Ex: Maria Silva',
+        })
+    )
+    password = forms.CharField(
+        label='Senha',
+        min_length=6,
+        widget=forms.PasswordInput(attrs={
+            'class': 'form-control',
+            'placeholder': 'Mínimo 6 caracteres',
+            'required': True,
+        })
+    )
+    confirm_password = forms.CharField(
+        label='Confirmar Senha',
+        min_length=6,
+        widget=forms.PasswordInput(attrs={
+            'class': 'form-control',
+            'placeholder': 'Repita a senha',
+            'required': True,
+        })
+    )
+
+    def clean(self):
+        cleaned = super().clean()
+        pw = cleaned.get('password')
+        cpw = cleaned.get('confirm_password')
+        if pw and cpw and pw != cpw:
+            self.add_error('confirm_password', 'As senhas não conferem.')
+        return cleaned
+
+
+class AlterarSenhaForm(forms.Form):
+    senha_atual = forms.CharField(
+        label='Senha Atual',
+        widget=forms.PasswordInput(attrs={
+            'class': 'form-control',
+            'placeholder': 'Digite sua senha atual',
+            'required': True,
+        })
+    )
+    nova_senha = forms.CharField(
+        label='Nova Senha',
+        min_length=6,
+        widget=forms.PasswordInput(attrs={
+            'class': 'form-control',
+            'placeholder': 'Mínimo 6 caracteres',
+            'required': True,
+        })
+    )
+    confirmar_nova_senha = forms.CharField(
+        label='Confirmar Nova Senha',
+        min_length=6,
+        widget=forms.PasswordInput(attrs={
+            'class': 'form-control',
+            'placeholder': 'Repita a nova senha',
+            'required': True,
+        })
+    )
+
+    def clean(self):
+        cleaned = super().clean()
+        pw = cleaned.get('nova_senha')
+        cpw = cleaned.get('confirmar_nova_senha')
+        if pw and cpw and pw != cpw:
+            self.add_error('confirmar_nova_senha', 'A confirmação da nova senha não confere.')
+        return cleaned
+
+
+

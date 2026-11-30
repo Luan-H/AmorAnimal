@@ -1,0 +1,13 @@
+.venv/
+.git/
+__pycache__/
+*.pyc
+*.pyo
+*.sqlite3
+.env
+firebase_credentials.json
+*-firebase-adminsdk-*.json
+media/
+staticfiles/
+.vscode/
+.idea/

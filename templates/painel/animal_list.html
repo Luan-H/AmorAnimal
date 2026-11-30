@@ -22,7 +22,7 @@
           <div class="d-flex" style="height: 180px;">
             <div class="w-50 bg-secondary position-relative overflow-hidden" style="border-right: 2px solid #fff;">
               {% if animal.foto_antes_url %}
-                <img src="{{ animal.foto_antes_url }}" class="w-100 h-100 object-fit-cover">
+                <img src="{{ animal.foto_antes_url }}" alt="{{ animal.nome }} antes" class="w-100 h-100 object-fit-cover" loading="lazy">
               {% else %}
                 <div class="w-100 h-100 d-flex align-items-center justify-content-center text-white small">Sem Foto</div>
               {% endif %}
@@ -30,7 +30,7 @@
             </div>
             <div class="w-50 bg-light position-relative overflow-hidden">
               {% if animal.foto_depois_url %}
-                <img src="{{ animal.foto_depois_url }}" class="w-100 h-100 object-fit-cover">
+                <img src="{{ animal.foto_depois_url }}" alt="{{ animal.nome }} depois" class="w-100 h-100 object-fit-cover" loading="lazy">
               {% else %}
                 <div class="w-100 h-100 d-flex align-items-center justify-content-center text-muted small">Sem Foto</div>
               {% endif %}
@@ -62,13 +62,36 @@
                 <i class="bi bi-pencil"></i> Editar
               </a>
 
-              <!-- Botão Excluir -->
-              <form method="POST" action="{% url 'core:animal_delete' animal.id %}" onsubmit="return confirm('Tem certeza que deseja excluir o cadastro de {{ animal.nome }}?');">
-                {% csrf_token %}
-                <button type="submit" class="btn btn-sm btn-outline-danger d-flex align-items-center gap-1">
-                  <i class="bi bi-trash"></i> Excluir
-                </button>
-              </form>
+              <button type="button" class="btn btn-sm btn-outline-danger d-flex align-items-center gap-1" data-bs-toggle="modal" data-bs-target="#modalExcluirAnimal{{ forloop.counter }}">
+                <i class="bi bi-trash"></i> Excluir
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Modal de Confirmação de Exclusão -->
+        <div class="modal fade" id="modalExcluirAnimal{{ forloop.counter }}" tabindex="-1" aria-hidden="true">
+          <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+              <div class="modal-header">
+                <h5 class="modal-title fw-bold text-danger">
+                  <i class="bi bi-exclamation-triangle me-1"></i> Excluir Cadastro
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+              </div>
+              <div class="modal-body">
+                <p class="mb-1">Tem certeza que deseja excluir <strong>{{ animal.nome }}</strong>?</p>
+                <small class="text-muted">O animal deixará de aparecer no site imediatamente e esta ação não poderá ser desfeita.</small>
+              </div>
+              <div class="modal-footer">
+                <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancelar</button>
+                <form method="POST" action="{% url 'core:animal_delete' animal.id %}" class="d-inline">
+                  {% csrf_token %}
+                  <button type="submit" class="btn btn-danger btn-sm">
+                    <i class="bi bi-trash"></i> Sim, Excluir
+                  </button>
+                </form>
+              </div>
             </div>
           </div>
         </div>

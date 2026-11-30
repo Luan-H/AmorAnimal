@@ -8,7 +8,7 @@
     <h2 class="fw-bold mb-1">Visão Geral</h2>
     <p class="text-muted mb-0">Bem-vindo(a) ao painel de gerenciamento da Amor Animal Cuiabá.</p>
   </div>
-  <div class="d-flex gap-2">
+  <div class="d-flex gap-2 flex-wrap">
     <a href="{% url 'core:animal_create' %}" class="btn btn-primary d-flex align-items-center gap-2">
       <i class="bi bi-plus-circle"></i> Novo Animal
     </a>
@@ -88,6 +88,8 @@
         </div>
       </div>
     </div>
+  </div>
+</div>
 
 <!-- Listagem Rápida -->
 <div class="row g-4">
@@ -100,7 +102,7 @@
 
       {% if ultimos_animais %}
         <div class="table-responsive">
-          <table class="table align-middle">
+          <table class="table align-middle mb-0">
             <thead class="table-light">
               <tr>
                 <th>Animal</th>
@@ -114,9 +116,9 @@
                   <td>
                     <div class="d-flex align-items-center">
                       {% if animal.foto_depois_url %}
-                        <img src="{{ animal.foto_depois_url }}" class="rounded me-2 object-fit-cover" width="45" height="45">
+                        <img src="{{ animal.foto_depois_url }}" alt="Foto de {{ animal.nome }}" class="rounded me-2 object-fit-cover" width="45" height="45">
                       {% elif animal.foto_antes_url %}
-                        <img src="{{ animal.foto_antes_url }}" class="rounded me-2 object-fit-cover" width="45" height="45">
+                        <img src="{{ animal.foto_antes_url }}" alt="Foto de {{ animal.nome }}" class="rounded me-2 object-fit-cover" width="45" height="45">
                       {% else %}
                         <div class="rounded bg-light me-2 d-flex align-items-center justify-content-center" style="width:45px; height:45px;">
                           <i class="bi bi-image text-muted"></i>
@@ -138,7 +140,7 @@
                     {% endif %}
                   </td>
                   <td class="text-end">
-                    <a href="{% url 'core:animal_edit' animal.id %}" class="btn btn-sm btn-outline-secondary">
+                    <a href="{% url 'core:animal_edit' animal.id %}" class="btn btn-sm btn-outline-secondary" title="Editar {{ animal.nome }}">
                       <i class="bi bi-pencil"></i>
                     </a>
                   </td>
@@ -159,10 +161,16 @@
     </div>
   </div>
 
-  <div class="col-12 col-lg-5">
-    <div class="card shadow-sm border-0 rounded-3 p-4 bg-white h-100">
+  <div class="col-12 col-lg-5 d-flex flex-column gap-4">
+    <!-- Bloco de Solicitações de Adoção -->
+    <div class="card shadow-sm border-0 rounded-3 p-4 bg-white">
       <div class="d-flex justify-content-between align-items-center mb-3">
-        <h5 class="fw-bold mb-0">Solicitações de Adoção</h5>
+        <div class="d-flex align-items-center gap-2">
+          <h5 class="fw-bold mb-0">Solicitações de Adoção</h5>
+          {% if adocoes_nao_vistas %}
+            <span class="badge bg-warning text-dark rounded-pill">{{ adocoes_nao_vistas }} novo(s)</span>
+          {% endif %}
+        </div>
         <a href="{% url 'core:adocao_list' %}" class="small text-decoration-none text-primary fw-semibold">Ver todas &rarr;</a>
       </div>
 
@@ -170,7 +178,7 @@
         <div class="list-group list-group-flush">
           {% for adocao in ultimas_adocoes %}
             <div class="list-group-item px-0 py-3">
-              <div class="d-flex justify-content-between align-items-start">
+              <div class="d-flex justify-content-between align-items-start gap-2">
                 <div>
                   <div class="d-flex align-items-center gap-2 mb-1 flex-wrap">
                     <h6 class="mb-0 fw-bold">{{ adocao.nome_interessado }}</h6>
@@ -185,43 +193,8 @@
                   <p class="text-muted small mb-1">Interesse em: <strong>{{ adocao.animal_nome }}</strong></p>
                   <small class="text-muted">{{ adocao.telefone }}</small>
                 </div>
-                <a href="https://wa.me/55{{ adocao.telefone }}?text=Ol%C3%A1%20{{ adocao.nome_interessado }}%2C%20falamos%20da%20ONG%20Amor%20Animal%21" 
-                   target="_blank" class="btn btn-sm btn-success d-flex align-items-center gap-1">
-                  <i class="bi bi-whatsapp"></i> WhatsApp
-                </a>
-              </div>
-            </div>
-          {% endfor %}
-        </div>
-      {% else %}
-        <div class="text-center py-5 text-muted">
-          <i class="bi bi-inbox fs-1 d-block mb-2"></i>
-          Nenhuma solicitação de adoção no momento.
-        </div>
-      {% endif %}
-    </div>
-
-    <!-- Bloco de Voluntários Recentes -->
-    <div class="card shadow-sm border-0 rounded-3 p-4 bg-white mt-4">
-      <div class="d-flex justify-content-between align-items-center mb-3">
-        <h5 class="fw-bold mb-0">Novos Candidatos a Voluntário</h5>
-        <a href="{% url 'core:voluntario_list' %}" class="small text-decoration-none text-primary fw-semibold">Ver todos &rarr;</a>
-      </div>
-
-      {% if ultimos_voluntarios %}
-        <div class="list-group list-group-flush">
-          {% for vol in ultimos_voluntarios %}
-            <div class="list-group-item px-0 py-3">
-              <div class="d-flex justify-content-between align-items-start">
-                <div>
-                  <div class="d-flex align-items-center gap-2 mb-1 flex-wrap">
-                    <h6 class="mb-0 fw-bold">{{ vol.nome }}</h6>
-                    <span class="badge bg-info bg-opacity-10 text-info border border-info">{{ vol.area_interesse }}</span>
-                  </div>
-                  <small class="text-muted">{{ vol.telefone }}</small>
-                </div>
-                <a href="https://wa.me/55{{ vol.telefone }}?text=Ol%C3%A1%20{{ vol.nome }}%2C%20falamos%20da%20ONG%20Amor%20Animal%20sobre%20sua%20inscri%C3%A7%C3%A3o%20de%20volunt%C3%A1rio%21" 
-                   target="_blank" class="btn btn-sm btn-success d-flex align-items-center gap-1">
+                <a href="https://wa.me/{{ adocao.telefone_wa }}?text=Ol%C3%A1%20{{ adocao.nome_interessado|urlencode }}%2C%20falamos%20da%20ONG%20Amor%20Animal%20sobre%20{{ adocao.animal_nome|urlencode }}%21" 
+                   target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-success d-flex align-items-center gap-1 flex-shrink-0">
                   <i class="bi bi-whatsapp"></i> WhatsApp
                 </a>
               </div>
@@ -230,7 +203,47 @@
         </div>
       {% else %}
         <div class="text-center py-4 text-muted small">
-          <i class="bi bi-people d-block fs-3 mb-1"></i>
+          <i class="bi bi-inbox fs-2 d-block mb-1"></i>
+          Nenhuma solicitação de adoção no momento.
+        </div>
+      {% endif %}
+    </div>
+
+    <!-- Bloco de Voluntários Recentes -->
+    <div class="card shadow-sm border-0 rounded-3 p-4 bg-white">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <div class="d-flex align-items-center gap-2">
+          <h5 class="fw-bold mb-0">Candidatos a Voluntário</h5>
+          {% if voluntarios_nao_vistos %}
+            <span class="badge bg-warning text-dark rounded-pill">{{ voluntarios_nao_vistos }} novo(s)</span>
+          {% endif %}
+        </div>
+        <a href="{% url 'core:voluntario_list' %}" class="small text-decoration-none text-primary fw-semibold">Ver todos &rarr;</a>
+      </div>
+
+      {% if ultimos_voluntarios %}
+        <div class="list-group list-group-flush">
+          {% for vol in ultimos_voluntarios %}
+            <div class="list-group-item px-0 py-3">
+              <div class="d-flex justify-content-between align-items-start gap-2">
+                <div>
+                  <div class="d-flex align-items-center gap-2 mb-1 flex-wrap">
+                    <h6 class="mb-0 fw-bold">{{ vol.nome }}</h6>
+                    <span class="badge bg-info bg-opacity-10 text-info border border-info">{{ vol.area_interesse }}</span>
+                  </div>
+                  <small class="text-muted">{{ vol.telefone }}</small>
+                </div>
+                <a href="https://wa.me/{{ vol.telefone_wa }}?text=Ol%C3%A1%20{{ vol.nome|urlencode }}%2C%20falamos%20da%20ONG%20Amor%20Animal%20sobre%20sua%20inscri%C3%A7%C3%A3o%20de%20volunt%C3%A1rio%21" 
+                   target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-success d-flex align-items-center gap-1 flex-shrink-0">
+                  <i class="bi bi-whatsapp"></i> WhatsApp
+                </a>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="text-center py-4 text-muted small">
+          <i class="bi bi-people d-block fs-2 mb-1"></i>
           Nenhum cadastro de voluntário recebido ainda.
         </div>
       {% endif %}

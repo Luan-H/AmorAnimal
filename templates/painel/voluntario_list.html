@@ -53,8 +53,8 @@
               <td class="small text-muted">{{ vol.data_cadastro|slice:":10" }}</td>
               <td class="text-end">
                 <div class="d-inline-flex align-items-center gap-2">
-                  <a href="https://wa.me/55{{ vol.telefone }}?text=Ol%C3%A1%20{{ vol.nome }}%2C%20falamos%20da%20ONG%20Amor%20Animal%20sobre%20sua%20inscri%C3%A7%C3%A3o%20como%20volunt%C3%A1rio%28a%29%21" 
-                     target="_blank" class="btn btn-sm btn-success d-inline-flex align-items-center gap-1" title="Conversar no WhatsApp">
+                  <a href="https://wa.me/{{ vol.telefone_wa }}?text=Ol%C3%A1%20{{ vol.nome|urlencode }}%2C%20falamos%20da%20ONG%20Amor%20Animal%20sobre%20sua%20inscri%C3%A7%C3%A3o%20como%20volunt%C3%A1rio%28a%29%21" 
+                     target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-success d-inline-flex align-items-center gap-1" title="Conversar no WhatsApp">
                     <i class="bi bi-whatsapp"></i> Conversar
                   </a>
                   <button type="button" class="btn btn-sm btn-outline-danger d-inline-flex align-items-center gap-1" 

@@ -53,8 +53,8 @@
               <td class="small text-muted">{{ adocao.data_solicitacao|slice:":10" }}</td>
               <td class="text-end">
                 <div class="d-inline-flex align-items-center gap-2">
-                  <a href="https://wa.me/55{{ adocao.telefone }}?text=Ol%C3%A1%20{{ adocao.nome_interessado }}%2C%20falamos%20da%20ONG%20Amor%20Animal%20sobre%20o%20c%C3%A3ozinho%20{{ adocao.animal_nome }}%21" 
-                     target="_blank" class="btn btn-sm btn-success d-inline-flex align-items-center gap-1" title="Conversar no WhatsApp">
+                  <a href="https://wa.me/{{ adocao.telefone_wa }}?text=Ol%C3%A1%20{{ adocao.nome_interessado|urlencode }}%2C%20falamos%20da%20ONG%20Amor%20Animal%20sobre%20o%20c%C3%A3ozinho%20{{ adocao.animal_nome|urlencode }}%21" 
+                     target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-success d-inline-flex align-items-center gap-1" title="Conversar no WhatsApp">
                     <i class="bi bi-whatsapp"></i> Conversar
                   </a>
                   <button type="button" class="btn btn-sm btn-outline-danger d-inline-flex align-items-center gap-1" 

@@ -8,7 +8,7 @@
     <i class="bi bi-arrow-left"></i> Voltar para patrocinadores
   </a>
   <h2 class="fw-bold mb-1">{{ titulo }}</h2>
-  <p class="text-muted mb-0">Cadastre um parceiro ou patrocinador da ONG.</p>
+  <p class="text-muted mb-0">Cadastre ou atualize um parceiro/patrocinador da ONG.</p>
 </div>
 
 <div class="row">
@@ -31,6 +31,12 @@
         <div class="mb-3">
           <label class="form-label fw-bold">{{ form.logotipo.label }}</label>
           {{ form.logotipo }}
+          {% if patrocinador.logotipo_url %}
+            <div class="mt-2">
+              <span class="text-muted small d-block mb-1">Logotipo atual:</span>
+              <img src="{{ patrocinador.logotipo_url }}" alt="Logo {{ patrocinador.nome }}" class="rounded border p-1 bg-light object-fit-contain" width="90" height="90">
+            </div>
+          {% endif %}
         </div>
 
         <div class="form-check form-switch mb-4">

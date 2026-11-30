@@ -28,15 +28,16 @@
     }
 
     .sidebar {
-      width: 260px;
+      width: 265px;
       background-color: #181310;
       min-height: 100vh;
       color: #fff;
+      flex-shrink: 0;
     }
 
     .sidebar .nav-link {
-      color: rgba(255, 255, 255, 0.75);
-      padding: 0.8rem 1.2rem;
+      color: rgba(255, 255, 255, 0.78);
+      padding: 0.75rem 1.1rem;
       border-radius: 8px;
       margin-bottom: 0.3rem;
       display: flex;
@@ -54,6 +55,7 @@
     .main-content {
       flex: 1;
       padding: 2rem;
+      min-width: 0;
     }
 
     .btn-primary {
@@ -91,13 +93,16 @@
       border-radius: 20px;
     }
 
-    @media (max-width: 768px) {
+    @media (max-width: 991.98px) {
       .sidebar {
         width: 100%;
         min-height: auto;
       }
       .app-layout {
         flex-direction: column !important;
+      }
+      .main-content {
+        padding: 1.25rem;
       }
     }
   </style>
@@ -106,58 +111,80 @@
 
 <body>
   <div class="d-flex app-layout">
-    <!-- Sidebar Amigável -->
+    <!-- Sidebar Amigável e Responsiva -->
     <nav class="sidebar d-flex flex-column p-3">
-      <a href="{% url 'core:painel_dashboard' %}" class="d-flex align-items-center mb-4 text-white text-decoration-none px-2">
-        <img src="{% static 'img/aaa.jpg' %}" alt="Logo Amor Animal" height="38" class="rounded me-2" />
-        <div>
-          <span class="fs-5 fw-bold d-block text-white">Amor Animal</span>
-          <small class="text-secondary" style="font-size: 0.75rem;">PAINEL DA ONG</small>
+      <div class="d-flex align-items-center justify-content-between mb-lg-4 px-2">
+        <a href="{% url 'core:painel_dashboard' %}" class="d-flex align-items-center text-white text-decoration-none">
+          <img src="{% static 'img/aaa.jpg' %}" alt="Logo Amor Animal" height="38" class="rounded me-2" />
+          <div>
+            <span class="fs-5 fw-bold d-block text-white lh-1">Amor Animal</span>
+            <small class="text-secondary" style="font-size: 0.72rem;">PAINEL DA ONG</small>
+          </div>
+        </a>
+        <button class="btn btn-outline-light btn-sm d-lg-none" type="button" data-bs-toggle="collapse" data-bs-target="#sidebarMenu" aria-expanded="false" aria-label="Abrir menu do painel">
+          <i class="bi bi-list fs-5"></i>
+        </button>
+      </div>
+
+      <div class="collapse d-lg-flex flex-column flex-grow-1 mt-3 mt-lg-0" id="sidebarMenu">
+        <ul class="nav flex-column mb-auto">
+          <li class="nav-item">
+            <a href="{% url 'core:painel_dashboard' %}" class="nav-link {% if request.resolver_match.url_name == 'painel_dashboard' %}active{% endif %}">
+              <i class="bi bi-grid-1x2-fill"></i> Visão Geral
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="{% url 'core:animal_list' %}" class="nav-link {% if 'animal' in request.resolver_match.url_name %}active{% endif %}">
+              <i class="bi bi-heart-pulse-fill"></i> Nossos Animais
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="{% url 'core:patrocinador_list' %}" class="nav-link {% if 'patrocinador' in request.resolver_match.url_name %}active{% endif %}">
+              <i class="bi bi-briefcase-fill"></i> Patrocinadores
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="{% url 'core:adocao_list' %}" class="nav-link {% if 'adocao' in request.resolver_match.url_name %}active{% endif %}">
+              <i class="bi bi-chat-heart-fill"></i> Pedidos de Adoção
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="{% url 'core:voluntario_list' %}" class="nav-link {% if 'voluntario' in request.resolver_match.url_name %}active{% endif %}">
+              <i class="bi bi-people-fill"></i> Voluntários
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="{% url 'core:painel_configuracoes' %}" class="nav-link {% if request.resolver_match.url_name == 'painel_configuracoes' %}active{% endif %}">
+              <i class="bi bi-sliders"></i> Textos e Contatos
+            </a>
+          </li>
+          <li class="nav-item">
+            <a href="{% url 'core:admin_list' %}" class="nav-link {% if 'admin_' in request.resolver_match.url_name %}active{% endif %}">
+              <i class="bi bi-shield-lock-fill"></i> Administradores
+            </a>
+          </li>
+        </ul>
+
+        <hr class="text-secondary my-3">
+
+        {% if admin_nome %}
+          <div class="px-2 mb-3 small text-white-50 d-flex align-items-center gap-2">
+            <i class="bi bi-person-circle text-warning fs-5"></i>
+            <div class="text-truncate">
+              <span class="d-block text-white fw-semibold lh-1">{{ admin_nome }}</span>
+              <small style="font-size: 0.72rem;">@{{ admin_username }}</small>
+            </div>
+          </div>
+        {% endif %}
+
+        <div class="d-flex flex-column gap-2 px-2">
+          <a href="{% url 'core:home' %}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-light d-flex align-items-center justify-content-center gap-2">
+            <i class="bi bi-box-arrow-up-right"></i> Ver Site Público
+          </a>
+          <a href="{% url 'core:painel_logout' %}" class="btn btn-sm btn-danger d-flex align-items-center justify-content-center gap-2">
+            <i class="bi bi-box-arrow-right"></i> Sair do Painel
+          </a>
         </div>
-      </a>
-
-      <ul class="nav flex-column mb-auto">
-        <li class="nav-item">
-          <a href="{% url 'core:painel_dashboard' %}" class="nav-link {% if request.resolver_match.url_name == 'painel_dashboard' %}active{% endif %}">
-            <i class="bi bi-grid-1x2-fill"></i> Visão Geral
-          </a>
-        </li>
-        <li class="nav-item">
-          <a href="{% url 'core:animal_list' %}" class="nav-link {% if 'animal' in request.resolver_match.url_name %}active{% endif %}">
-            <i class="bi bi-heart-pulse-fill"></i> Nossos Animais
-          </a>
-        </li>
-        <li class="nav-item">
-          <a href="{% url 'core:patrocinador_list' %}" class="nav-link {% if 'patrocinador' in request.resolver_match.url_name %}active{% endif %}">
-            <i class="bi bi-briefcase-fill"></i> Patrocinadores
-          </a>
-        </li>
-        <li class="nav-item">
-          <a href="{% url 'core:adocao_list' %}" class="nav-link {% if request.resolver_match.url_name == 'adocao_list' %}active{% endif %}">
-            <i class="bi bi-chat-heart-fill"></i> Pedidos de Adoção
-          </a>
-        </li>
-        <li class="nav-item">
-          <a href="{% url 'core:voluntario_list' %}" class="nav-link {% if 'voluntario' in request.resolver_match.url_name %}active{% endif %}">
-            <i class="bi bi-people-fill"></i> Voluntários
-          </a>
-        </li>
-        <li class="nav-item">
-          <a href="{% url 'core:painel_configuracoes' %}" class="nav-link {% if request.resolver_match.url_name == 'painel_configuracoes' %}active{% endif %}">
-            <i class="bi bi-sliders"></i> Textos e Contatos
-          </a>
-        </li>
-      </ul>
-
-      <hr class="text-secondary">
-
-      <div class="d-flex flex-column gap-2 px-2">
-        <a href="{% url 'core:home' %}" target="_blank" class="btn btn-sm btn-outline-light d-flex align-items-center justify-content-center gap-2">
-          <i class="bi bi-box-arrow-up-right"></i> Ver Site Público
-        </a>
-        <a href="{% url 'core:painel_logout' %}" class="btn btn-sm btn-danger d-flex align-items-center justify-content-center gap-2">
-          <i class="bi bi-box-arrow-right"></i> Sair do Painel
-        </a>
       </div>
     </nav>
 
@@ -166,9 +193,9 @@
       <!-- Mensagens Flash -->
       {% if messages %}
         {% for message in messages %}
-          <div class="alert alert-{{ message.tags }} alert-dismissible fade show shadow-sm" role="alert">
+          <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show shadow-sm" role="alert">
             {{ message }}
-            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Fechar"></button>
           </div>
         {% endfor %}
       {% endif %}

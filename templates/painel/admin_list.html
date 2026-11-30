@@ -1,0 +1,148 @@
+{% extends 'painel/base_painel.html' %}
+
+{% block title %}Administradores - Painel Amor Animal{% endblock %}
+
+{% block content %}
+<div class="mb-4">
+  <h2 class="fw-bold mb-1">Administradores do Painel</h2>
+  <p class="text-muted mb-0">As contas e senhas criptografadas ficam armazenadas com segurança no Firebase Firestore.</p>
+</div>
+
+<div class="row g-4">
+  <!-- Lista de Administradores -->
+  <div class="col-12 col-lg-7">
+    <div class="card shadow-sm border-0 rounded-3 p-4 bg-white h-100">
+      <h5 class="fw-bold mb-3">
+        <i class="bi bi-people-fill text-primary me-2"></i>Contas Cadastradas ({{ admins|length }})
+      </h5>
+
+      <div class="table-responsive">
+        <table class="table align-middle mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>Usuário</th>
+              <th>Nome</th>
+              <th>Último Acesso</th>
+              <th class="text-end">Ações</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for adm in admins %}
+              <tr>
+                <td class="fw-bold">
+                  @{{ adm.username }}
+                  {% if adm.username == admin_username %}
+                    <span class="badge bg-primary bg-opacity-10 text-primary ms-1">Você</span>
+                  {% endif %}
+                </td>
+                <td>{{ adm.nome }}</td>
+                <td class="small text-muted">
+                  {% if adm.ultimo_login %}
+                    {{ adm.ultimo_login|slice:":10" }} {{ adm.ultimo_login|slice:"11:16" }}
+                  {% else %}
+                    Nunca acessou
+                  {% endif %}
+                </td>
+                <td class="text-end">
+                  {% if adm.username != admin_username and admins|length > 1 %}
+                    <button type="button" class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#modalExcluirAdm{{ forloop.counter }}">
+                      <i class="bi bi-trash"></i> Remover
+                    </button>
+
+                    <!-- Modal Exclusão -->
+                    <div class="modal fade text-start" id="modalExcluirAdm{{ forloop.counter }}" tabindex="-1" aria-hidden="true">
+                      <div class="modal-dialog modal-dialog-centered">
+                        <div class="modal-content">
+                          <div class="modal-header">
+                            <h5 class="modal-title fw-bold text-danger">
+                              <i class="bi bi-exclamation-triangle me-1"></i> Remover Administrador
+                            </h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fechar"></button>
+                          </div>
+                          <div class="modal-body">
+                            <p class="mb-0">Tem certeza que deseja remover o acesso administrativo de <strong>@{{ adm.username }}</strong>?</p>
+                          </div>
+                          <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancelar</button>
+                            <form method="POST" action="{% url 'core:admin_delete' adm.username %}" class="d-inline">
+                              {% csrf_token %}
+                              <button type="submit" class="btn btn-danger btn-sm">
+                                <i class="bi bi-trash"></i> Sim, Remover
+                              </button>
+                            </form>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  {% else %}
+                    <span class="text-muted small">—</span>
+                  {% endif %}
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Formulários: Novo Admin e Alterar Minha Senha -->
+  <div class="col-12 col-lg-5 d-flex flex-column gap-4">
+    <div class="card shadow-sm border-0 rounded-3 p-4 bg-white">
+      <h5 class="fw-bold mb-3">
+        <i class="bi bi-person-plus-fill text-primary me-2"></i>Adicionar ou Redefinir Admin
+      </h5>
+      <form method="POST" action="{% url 'core:admin_list' %}">
+        {% csrf_token %}
+        <div class="mb-3">
+          <label class="form-label fw-semibold small">{{ create_form.username.label }} *</label>
+          {{ create_form.username }}
+        </div>
+        <div class="mb-3">
+          <label class="form-label fw-semibold small">{{ create_form.nome.label }}</label>
+          {{ create_form.nome }}
+        </div>
+        <div class="row g-2 mb-3">
+          <div class="col-6">
+            <label class="form-label fw-semibold small">{{ create_form.password.label }} *</label>
+            {{ create_form.password }}
+          </div>
+          <div class="col-6">
+            <label class="form-label fw-semibold small">{{ create_form.confirm_password.label }} *</label>
+            {{ create_form.confirm_password }}
+          </div>
+        </div>
+        <button type="submit" class="btn btn-primary w-100 fw-semibold">
+          <i class="bi bi-check-circle me-1"></i> Salvar Administrador
+        </button>
+      </form>
+    </div>
+
+    <div class="card shadow-sm border-0 rounded-3 p-4 bg-white">
+      <h5 class="fw-bold mb-3">
+        <i class="bi bi-key-fill text-primary me-2"></i>Alterar Minha Senha
+      </h5>
+      <form method="POST" action="{% url 'core:admin_change_password' %}">
+        {% csrf_token %}
+        <div class="mb-3">
+          <label class="form-label fw-semibold small">{{ senha_form.senha_atual.label }} *</label>
+          {{ senha_form.senha_atual }}
+        </div>
+        <div class="row g-2 mb-3">
+          <div class="col-6">
+            <label class="form-label fw-semibold small">{{ senha_form.nova_senha.label }} *</label>
+            {{ senha_form.nova_senha }}
+          </div>
+          <div class="col-6">
+            <label class="form-label fw-semibold small">{{ senha_form.confirmar_nova_senha.label }} *</label>
+            {{ senha_form.confirmar_nova_senha }}
+          </div>
+        </div>
+        <button type="submit" class="btn btn-outline-dark w-100 fw-semibold">
+          <i class="bi bi-shield-check me-1"></i> Atualizar Minha Senha
+        </button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
