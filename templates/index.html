@@ -307,19 +307,32 @@
                 Faça uma contribuição financeira via PIX ou transferência e ajude na compra de ração e medicamentos.
               </p>
               <p class="fw-bold mb-0 mt-3">Chave PIX:</p>
-              <p class="fs-5 fw-bold text-primary">{{ config.chave_pix|default:"49.671.733/0001-47" }}</p>
+              <div class="mt-1 d-flex flex-column align-items-center">
+                <span id="chavePixTexto" class="fs-5 fw-bold text-primary user-select-all">{{ config.chave_pix|default:"49.671.733/0001-47" }}</span>
+                <button type="button" id="btnCopiarPix" class="btn btn-sm btn-outline-primary mt-2 d-inline-flex align-items-center gap-1 shadow-sm" onclick="copiarPix()">
+                  <i class="bi bi-clipboard" id="iconeCopiarPix"></i>
+                  <span id="textoCopiarPix">Copiar Chave PIX</span>
+                </button>
+              </div>
             </div>
           </div>
         </div>
         <div class="col-md-4">
           <div class="card text-dark h-100 shadow border-0">
-            <div class="card-body py-4">
-              <h4 class="card-title text-primary">Seja Voluntário</h4>
-              <p class="card-text">
-                Precisamos de mãos dispostas a ajudar em nossos eventos, feiras de adoção e no dia a dia.
-              </p>
-              <a href="{{ config.instagram_link|default:'https://www.instagram.com/amoranimal.cuiaba' }}" class="btn btn-outline-primary mt-2"
-                target="_blank">Mandar mensagem no Instagram</a>
+            <div class="card-body py-4 d-flex flex-column justify-content-between">
+              <div>
+                <h4 class="card-title text-primary">Seja Voluntário</h4>
+                <p class="card-text">
+                  Precisamos de mãos dispostas a ajudar em nossos eventos, feiras de adoção e no dia a dia.
+                </p>
+              </div>
+              <div class="d-flex flex-column gap-2 mt-3">
+                <button type="button" class="btn btn-outline-primary fw-semibold" data-bs-toggle="modal" data-bs-target="#modalVoluntario">
+                  <i class="bi bi-person-heart me-1"></i> Quero Ser Voluntário
+                </button>
+                <a href="{{ config.instagram_link|default:'https://www.instagram.com/amoranimal.cuiaba' }}" class="text-muted small text-decoration-none"
+                  target="_blank"><i class="bi bi-instagram me-1"></i> Fale no Instagram</a>
+              </div>
             </div>
           </div>
         </div>
@@ -358,6 +371,11 @@
           <input type="hidden" name="animal_id" id="modalAnimalId">
           <input type="hidden" name="animal_nome" id="modalAnimalNome">
 
+          <!-- Campo Honeypot Anti-Bot (invisível para humanos, bots preenchem) -->
+          <div style="position: absolute; left: -9999px; top: -9999px; opacity: 0; pointer-events: none;" aria-hidden="true">
+            <input type="text" name="website_url" tabindex="-1" autocomplete="off">
+          </div>
+
           <div class="modal-header bg-primary text-white">
             <h5 class="modal-title fw-bold" id="modalAdocaoLabel">
               <i class="bi bi-heart-fill me-2"></i>Interesse em Adoção: <span id="modalAnimalNomeSpan"></span>
@@ -370,15 +388,15 @@
             </p>
             <div class="mb-3">
               <label class="form-label fw-bold">Seu Nome Completo *</label>
-              <input type="text" name="nome_interessado" class="form-control" placeholder="Digite seu nome" required>
+              <input type="text" name="nome_interessado" class="form-control" placeholder="Digite seu nome" required maxlength="120">
             </div>
             <div class="mb-3">
               <label class="form-label fw-bold">Seu WhatsApp (com DDD) *</label>
-              <input type="text" name="telefone" class="form-control" placeholder="Ex: (65) 99999-9999" required>
+              <input type="text" name="telefone" class="form-control" placeholder="Ex: (65) 99999-9999" required maxlength="30">
             </div>
             <div class="mb-3">
               <label class="form-label fw-bold">Mensagem ou Observações (opcional)</label>
-              <textarea name="mensagem" class="form-control" rows="3" placeholder="Você tem casa ou apartamento? Já tem outros animais?"></textarea>
+              <textarea name="mensagem" class="form-control" rows="3" placeholder="Você tem casa ou apartamento? Já tem outros animais?" maxlength="500"></textarea>
             </div>
           </div>
           <div class="modal-footer bg-light">
@@ -387,6 +405,67 @@
               <i class="bi bi-send-fill me-1"></i> Enviar Solicitação
             </button>
           </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal de Inscrição de Voluntário -->
+  <div class="modal fade" id="modalVoluntario" tabindex="-1" aria-labelledby="modalVoluntarioLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content border-0 shadow">
+        <form method="POST">
+          {% csrf_token %}
+          <input type="hidden" name="solicitar_voluntario" value="1">
+
+          <!-- Campo Honeypot Anti-Bot -->
+          <div style="position: absolute; left: -9999px; top: -9999px; opacity: 0; pointer-events: none;" aria-hidden="true">
+            <input type="text" name="website_url" tabindex="-1" autocomplete="off">
+          </div>
+
+          <div class="modal-header bg-primary text-white">
+            <h5 class="modal-title fw-bold" id="modalVoluntarioLabel">
+              <i class="bi bi-people-fill me-2"></i>Quero Ser Voluntário(a)
+            </h5>
+            <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body p-4">
+            <p class="text-muted small mb-3">
+              Junte-se à nossa causa! Preencha seus dados para conversarmos sobre como você pode ajudar os animais resgatados.
+            </p>
+            <div class="mb-3">
+              <label class="form-label fw-bold">Seu Nome Completo *</label>
+              <input type="text" name="nome_voluntario" class="form-control" placeholder="Digite seu nome completo" required maxlength="120">
+            </div>
+            <div class="mb-3">
+              <label class="form-label fw-bold">Seu WhatsApp (com DDD) *</label>
+              <input type="text" name="telefone" class="form-control" placeholder="Ex: (65) 99999-9999" required maxlength="30">
+            </div>
+            <div class="mb-3">
+              <label class="form-label fw-bold">Como você prefere ajudar?</label>
+              <select name="area_interesse" class="form-select">
+                <option value="Eventos e Feiras de Adoção">Eventos e Feiras de Adoção</option>
+                <option value="Resgate e Transporte">Resgate e Transporte</option>
+                <option value="Lar Temporário">Lar Temporário</option>
+                <option value="Divulgação e Redes Sociais">Divulgação e Redes Sociais</option>
+                <option value="Apoio Geral e Doações">Apoio Geral e Doações</option>
+              </select>
+            </div>
+            <div class="mb-3">
+              <label class="form-label fw-bold">Sua Disponibilidade / Mensagem (opcional)</label>
+              <textarea name="mensagem" class="form-control" rows="3" placeholder="Ex: Finais de semana, período da tarde..." maxlength="500"></textarea>
+            </div>
+          </div>
+          <div class="modal-footer bg-light">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+            <button type="submit" class="btn btn-primary fw-bold">
+              <i class="bi bi-send-fill me-1"></i> Enviar Inscrição
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
         </form>
       </div>
     </div>
@@ -477,6 +556,29 @@
         });
       }
     });
+    // 6. Função de copiar Chave PIX
+    function copiarPix() {
+      var chave = document.getElementById('chavePixTexto').innerText.trim();
+      navigator.clipboard.writeText(chave).then(function () {
+        var btn = document.getElementById('btnCopiarPix');
+        var icone = document.getElementById('iconeCopiarPix');
+        var texto = document.getElementById('textoCopiarPix');
+
+        icone.className = 'bi bi-check2-circle';
+        texto.innerText = 'Chave Copiada!';
+        btn.classList.remove('btn-outline-primary');
+        btn.classList.add('btn-success');
+
+        setTimeout(function () {
+          icone.className = 'bi bi-clipboard';
+          texto.innerText = 'Copiar Chave PIX';
+          btn.classList.remove('btn-success');
+          btn.classList.add('btn-outline-primary');
+        }, 3000);
+      }).catch(function (err) {
+        alert('Não foi possível copiar automaticamente. Chave: ' + chave);
+      });
+    }
   </script>
 </body>
 

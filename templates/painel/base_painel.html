@@ -138,6 +138,11 @@
           </a>
         </li>
         <li class="nav-item">
+          <a href="{% url 'core:voluntario_list' %}" class="nav-link {% if 'voluntario' in request.resolver_match.url_name %}active{% endif %}">
+            <i class="bi bi-people-fill"></i> Voluntários
+          </a>
+        </li>
+        <li class="nav-item">
           <a href="{% url 'core:painel_configuracoes' %}" class="nav-link {% if request.resolver_match.url_name == 'painel_configuracoes' %}active{% endif %}">
             <i class="bi bi-sliders"></i> Textos e Contatos
           </a>

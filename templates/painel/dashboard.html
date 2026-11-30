@@ -20,62 +20,74 @@
 
 <!-- Cartões de Métricas -->
 <div class="row g-3 mb-4">
-  <div class="col-12 col-sm-6 col-xl-3">
-    <div class="card card-stat shadow-sm p-3 bg-white">
+  <div class="col-12 col-sm-6 col-xl">
+    <div class="card card-stat shadow-sm p-3 bg-white h-100">
       <div class="d-flex align-items-center justify-content-between">
         <div>
-          <span class="text-muted small fw-semibold">TOTAL DE ANIMAIS</span>
+          <span class="text-muted small fw-semibold">TOTAL ANIMAIS</span>
           <h3 class="fw-bold mb-0 mt-1">{{ total_animais }}</h3>
         </div>
         <div class="rounded-circle bg-warning bg-opacity-10 p-3 text-warning">
-          <i class="bi bi-heart-pulse fs-3"></i>
+          <i class="bi bi-heart-pulse fs-4"></i>
         </div>
       </div>
     </div>
   </div>
 
-  <div class="col-12 col-sm-6 col-xl-3">
-    <div class="card card-stat shadow-sm p-3 bg-white">
+  <div class="col-12 col-sm-6 col-xl">
+    <div class="card card-stat shadow-sm p-3 bg-white h-100">
       <div class="d-flex align-items-center justify-content-between">
         <div>
-          <span class="text-muted small fw-semibold">DISPONÍVEIS P/ ADOÇÃO</span>
+          <span class="text-muted small fw-semibold">DISPONÍVEIS</span>
           <h3 class="fw-bold mb-0 mt-1 text-primary">{{ disponiveis }}</h3>
         </div>
         <div class="rounded-circle bg-primary bg-opacity-10 p-3 text-primary">
-          <i class="bi bi-stars fs-3"></i>
+          <i class="bi bi-stars fs-4"></i>
         </div>
       </div>
     </div>
   </div>
 
-  <div class="col-12 col-sm-6 col-xl-3">
-    <div class="card card-stat shadow-sm p-3 bg-white">
+  <div class="col-12 col-sm-6 col-xl">
+    <div class="card card-stat shadow-sm p-3 bg-white h-100">
       <div class="d-flex align-items-center justify-content-between">
         <div>
-          <span class="text-muted small fw-semibold">FINAIS FELIZES (ADOTADOS)</span>
+          <span class="text-muted small fw-semibold">ADOTADOS</span>
           <h3 class="fw-bold mb-0 mt-1 text-success">{{ adotados }}</h3>
         </div>
         <div class="rounded-circle bg-success bg-opacity-10 p-3 text-success">
-          <i class="bi bi-house-heart fs-3"></i>
+          <i class="bi bi-house-heart fs-4"></i>
         </div>
       </div>
     </div>
   </div>
 
-  <div class="col-12 col-sm-6 col-xl-3">
-    <div class="card card-stat shadow-sm p-3 bg-white">
+  <div class="col-12 col-sm-6 col-xl">
+    <div class="card card-stat shadow-sm p-3 bg-white h-100">
       <div class="d-flex align-items-center justify-content-between">
         <div>
-          <span class="text-muted small fw-semibold">PATROCINADORES</span>
-          <h3 class="fw-bold mb-0 mt-1 text-info">{{ total_patrocinadores }}</h3>
+          <span class="text-muted small fw-semibold">VOLUNTÁRIOS</span>
+          <h3 class="fw-bold mb-0 mt-1 text-danger">{{ total_voluntarios }}</h3>
         </div>
-        <div class="rounded-circle bg-info bg-opacity-10 p-3 text-info">
-          <i class="bi bi-briefcase fs-3"></i>
+        <div class="rounded-circle bg-danger bg-opacity-10 p-3 text-danger">
+          <i class="bi bi-people fs-4"></i>
         </div>
       </div>
     </div>
   </div>
-</div>
+
+  <div class="col-12 col-sm-6 col-xl">
+    <div class="card card-stat shadow-sm p-3 bg-white h-100">
+      <div class="d-flex align-items-center justify-content-between">
+        <div>
+          <span class="text-muted small fw-semibold">PARCEIROS</span>
+          <h3 class="fw-bold mb-0 mt-1 text-info">{{ total_patrocinadores }}</h3>
+        </div>
+        <div class="rounded-circle bg-info bg-opacity-10 p-3 text-info">
+          <i class="bi bi-briefcase fs-4"></i>
+        </div>
+      </div>
+    </div>
 
 <!-- Listagem Rápida -->
 <div class="row g-4">
@@ -185,6 +197,41 @@
         <div class="text-center py-5 text-muted">
           <i class="bi bi-inbox fs-1 d-block mb-2"></i>
           Nenhuma solicitação de adoção no momento.
+        </div>
+      {% endif %}
+    </div>
+
+    <!-- Bloco de Voluntários Recentes -->
+    <div class="card shadow-sm border-0 rounded-3 p-4 bg-white mt-4">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h5 class="fw-bold mb-0">Novos Candidatos a Voluntário</h5>
+        <a href="{% url 'core:voluntario_list' %}" class="small text-decoration-none text-primary fw-semibold">Ver todos &rarr;</a>
+      </div>
+
+      {% if ultimos_voluntarios %}
+        <div class="list-group list-group-flush">
+          {% for vol in ultimos_voluntarios %}
+            <div class="list-group-item px-0 py-3">
+              <div class="d-flex justify-content-between align-items-start">
+                <div>
+                  <div class="d-flex align-items-center gap-2 mb-1 flex-wrap">
+                    <h6 class="mb-0 fw-bold">{{ vol.nome }}</h6>
+                    <span class="badge bg-info bg-opacity-10 text-info border border-info">{{ vol.area_interesse }}</span>
+                  </div>
+                  <small class="text-muted">{{ vol.telefone }}</small>
+                </div>
+                <a href="https://wa.me/55{{ vol.telefone }}?text=Ol%C3%A1%20{{ vol.nome }}%2C%20falamos%20da%20ONG%20Amor%20Animal%20sobre%20sua%20inscri%C3%A7%C3%A3o%20de%20volunt%C3%A1rio%21" 
+                   target="_blank" class="btn btn-sm btn-success d-flex align-items-center gap-1">
+                  <i class="bi bi-whatsapp"></i> WhatsApp
+                </a>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="text-center py-4 text-muted small">
+          <i class="bi bi-people d-block fs-3 mb-1"></i>
+          Nenhum cadastro de voluntário recebido ainda.
         </div>
       {% endif %}
     </div>

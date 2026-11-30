@@ -139,8 +139,8 @@ class ConfiguracaoForm(forms.Form):
     )
 
 class SolicitacaoAdocaoForm(forms.Form):
-    animal_id = forms.CharField(widget=forms.HiddenInput())
-    animal_nome = forms.CharField(widget=forms.HiddenInput())
+    animal_id = forms.CharField(max_length=100, widget=forms.HiddenInput())
+    animal_nome = forms.CharField(max_length=100, widget=forms.HiddenInput())
     nome_interessado = forms.CharField(
         label='Seu Nome Completo',
         max_length=120,
@@ -161,6 +161,7 @@ class SolicitacaoAdocaoForm(forms.Form):
     )
     mensagem = forms.CharField(
         label='Mensagem ou motivo do interesse (opcional)',
+        max_length=500,
         required=False,
         widget=forms.Textarea(attrs={
             'class': 'form-control',
@@ -168,4 +169,52 @@ class SolicitacaoAdocaoForm(forms.Form):
             'placeholder': 'Conte se já tem outros animais, onde mora...'
         })
     )
+    # Campo Honeypot Anti-Bot (invisível para humanos, preenchido apenas por bots)
+    website_url = forms.CharField(required=False, widget=forms.HiddenInput())
+
+class SolicitacaoVoluntarioForm(forms.Form):
+    AREAS_CHOICES = [
+        ('Eventos e Feiras de Adoção', 'Eventos e Feiras de Adoção'),
+        ('Resgate e Transporte', 'Resgate e Transporte'),
+        ('Lar Temporário', 'Lar Temporário'),
+        ('Divulgação e Redes Sociais', 'Divulgação e Redes Sociais'),
+        ('Apoio Geral e Doações', 'Apoio Geral e Doações'),
+    ]
+
+    nome_voluntario = forms.CharField(
+        label='Seu Nome Completo',
+        max_length=120,
+        widget=forms.TextInput(attrs={
+            'class': 'form-control',
+            'placeholder': 'Digite seu nome completo',
+            'required': True
+        })
+    )
+    telefone = forms.CharField(
+        label='Seu WhatsApp (com DDD)',
+        max_length=30,
+        widget=forms.TextInput(attrs={
+            'class': 'form-control',
+            'placeholder': 'Ex: (65) 99999-9999',
+            'required': True
+        })
+    )
+    area_interesse = forms.ChoiceField(
+        label='Como gostaria de colaborar?',
+        choices=AREAS_CHOICES,
+        widget=forms.Select(attrs={'class': 'form-select'})
+    )
+    mensagem = forms.CharField(
+        label='Conte um pouco sobre sua disponibilidade (opcional)',
+        max_length=500,
+        required=False,
+        widget=forms.Textarea(attrs={
+            'class': 'form-control',
+            'rows': 3,
+            'placeholder': 'Ex: Tenho finais de semana livres, tenho carro...'
+        })
+    )
+    # Campo Honeypot Anti-Bot
+    website_url = forms.CharField(required=False, widget=forms.HiddenInput())
+
 

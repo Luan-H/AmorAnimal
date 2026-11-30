@@ -29,6 +29,11 @@ urlpatterns = [
     path('painel/adocoes/<str:adocao_id>/status/', views_painel.adocao_update_status, name='adocao_update_status'),
     path('painel/adocoes/<str:adocao_id>/excluir/', views_painel.adocao_delete, name='adocao_delete'),
 
+    # Gestão de Voluntários
+    path('painel/voluntarios/', views_painel.voluntario_list, name='voluntario_list'),
+    path('painel/voluntarios/<str:voluntario_id>/status/', views_painel.voluntario_update_status, name='voluntario_update_status'),
+    path('painel/voluntarios/<str:voluntario_id>/excluir/', views_painel.voluntario_delete, name='voluntario_delete'),
+
     # Configurações e Textos da ONG
     path('painel/configuracoes/', views_painel.painel_configuracoes, name='painel_configuracoes'),
 ]

@@ -1,3 +1,4 @@
+import time
 from django.shortcuts import render, redirect
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required
@@ -8,11 +9,18 @@ from .forms import LoginForm, AnimalForm, PatrocinadorForm, ConfiguracaoForm
 
 
 # ==========================================
-# AUTENTICAÇÃO
+# AUTENTICAÇÃO COM PROTEÇÃO ANTI BRUTE-FORCE
 # ==========================================
 def painel_login(request):
     if request.user.is_authenticated:
         return redirect('core:painel_dashboard')
+
+    agora = time.time()
+    bloqueado_ate = request.session.get('login_bloqueado_ate', 0)
+    if bloqueado_ate > agora:
+        segundos = int(bloqueado_ate - agora)
+        messages.error(request, f'Muitas tentativas incorretas. Acesso temporariamente travado. Aguarde {segundos} segundos.')
+        return render(request, 'painel/login.html', {'form': LoginForm()})
 
     if request.method == 'POST':
         form = LoginForm(request.POST)
@@ -22,10 +30,20 @@ def painel_login(request):
             user = authenticate(request, username=username, password=password)
             if user is not None:
                 login(request, user)
+                # Reseta contador de tentativas
+                request.session['login_tentativas'] = 0
+                request.session['login_bloqueado_ate'] = 0
                 messages.success(request, f'Bem-vindo(a), {user.username}!')
                 return redirect('core:painel_dashboard')
             else:
-                messages.error(request, 'Usuário ou senha incorretos.')
+                tentativas = request.session.get('login_tentativas', 0) + 1
+                request.session['login_tentativas'] = tentativas
+                if tentativas >= 5:
+                    request.session['login_bloqueado_ate'] = agora + 300  # 5 minutos
+                    messages.error(request, 'Limite de 5 tentativas excedido! O painel foi bloqueado por 5 minutos por segurança.')
+                else:
+                    restantes = 5 - tentativas
+                    messages.error(request, f'Usuário ou senha incorretos. ({restantes} tentativa(s) restante(s)).')
     else:
         form = LoginForm()
 
@@ -44,12 +62,14 @@ def painel_dashboard(request):
     animais = firebase_service.get_animais()
     patrocinadores = firebase_service.get_patrocinadores(apenas_ativos=False)
     adocoes = firebase_service.get_adocoes()
+    voluntarios = firebase_service.get_voluntarios()
 
     total_animais = len(animais)
     adotados = sum(1 for a in animais if a.get('status_adocao') == 'Adotado')
     disponiveis = sum(1 for a in animais if a.get('status_adocao') == 'Disponível')
     total_patrocinadores = len(patrocinadores)
     total_adocoes = len(adocoes)
+    total_voluntarios = len(voluntarios)
 
     context = {
         'total_animais': total_animais,
@@ -57,8 +77,10 @@ def painel_dashboard(request):
         'disponiveis': disponiveis,
         'total_patrocinadores': total_patrocinadores,
         'total_adocoes': total_adocoes,
+        'total_voluntarios': total_voluntarios,
         'ultimos_animais': animais[:4],
-        'ultimas_adocoes': adocoes[:5],
+        'ultimas_adocoes': adocoes[:4],
+        'ultimos_voluntarios': voluntarios[:4],
     }
     return render(request, 'painel/dashboard.html', context)
 
@@ -216,6 +238,33 @@ def adocao_delete(request, adocao_id):
         firebase_service.delete_adocao(adocao_id)
         messages.success(request, 'Pedido de adoção excluído com sucesso.')
     return redirect('core:adocao_list')
+
+# ==========================================
+# GESTÃO DE VOLUNTÁRIOS
+# ==========================================
+@login_required(login_url='core:painel_login')
+def voluntario_list(request):
+    voluntarios = firebase_service.get_voluntarios()
+    return render(request, 'painel/voluntario_list.html', {'voluntarios': voluntarios})
+
+@login_required(login_url='core:painel_login')
+def voluntario_update_status(request, voluntario_id):
+    if request.method == 'POST':
+        novo_status = request.POST.get('status')
+        status_validos = ['Não visto', 'Em contato', 'Ativo']
+        if novo_status in status_validos:
+            firebase_service.update_voluntario_status(voluntario_id, novo_status)
+            messages.success(request, f'Status do voluntário atualizado para "{novo_status}".')
+        else:
+            messages.error(request, 'Status inválido informado.')
+    return redirect('core:voluntario_list')
+
+@login_required(login_url='core:painel_login')
+def voluntario_delete(request, voluntario_id):
+    if request.method == 'POST':
+        firebase_service.delete_voluntario(voluntario_id)
+        messages.success(request, 'Registro de voluntário excluído com sucesso.')
+    return redirect('core:voluntario_list')
 
 # ==========================================
 # CONFIGURAÇÕES E TEXTOS DO SITE

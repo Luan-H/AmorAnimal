@@ -196,8 +196,15 @@ def get_adocoes():
         adocoes.append(data)
     return adocoes
 
+def is_valid_doc_id(doc_id):
+    """Valida se o ID possui formato seguro para evitar injeções ou quebras no Firestore."""
+    import re
+    return bool(doc_id and isinstance(doc_id, str) and re.match(r'^[a-zA-Z0-9_\-\.]{1,100}$', doc_id))
+
 def update_adocao_status(adocao_id, novo_status):
     """Atualiza o status de um pedido de adoção ('Não visto', 'Em contato', 'Adotado')."""
+    if not is_valid_doc_id(adocao_id):
+        return False
     db = get_firestore_client()
     if not db:
         return False
@@ -207,10 +214,70 @@ def update_adocao_status(adocao_id, novo_status):
 
 def delete_adocao(adocao_id):
     """Exclui um pedido de adoção."""
+    if not is_valid_doc_id(adocao_id):
+        return False
     db = get_firestore_client()
     if not db:
         return False
     db.collection('adocoes').document(adocao_id).delete()
+    return True
+
+# ==========================================
+# REGISTRO DE VOLUNTÁRIOS
+# ==========================================
+def create_voluntario(nome, telefone, area_interesse="Geral", mensagem=""):
+    """Registra uma manifestação de interesse em voluntariado."""
+    db = get_firestore_client()
+    if not db:
+        return None
+    doc_ref = db.collection('voluntarios').document()
+    payload = {
+        'nome': str(nome)[:120],
+        'telefone': str(telefone)[:30],
+        'area_interesse': str(area_interesse)[:100],
+        'mensagem': str(mensagem)[:500],
+        'data_cadastro': datetime.now().isoformat(),
+        'status': 'Não visto' # 'Não visto', 'Em contato', 'Ativo'
+    }
+    doc_ref.set(payload)
+    payload['id'] = doc_ref.id
+    return payload
+
+def get_voluntarios():
+    """Retorna todos os voluntários cadastrados."""
+    db = get_firestore_client()
+    if not db:
+        return []
+    docs = db.collection('voluntarios').order_by('data_cadastro', direction=firestore.Query.DESCENDING).stream()
+    voluntarios = []
+    for doc in docs:
+        data = doc.to_dict()
+        data['id'] = doc.id
+        status = data.get('status')
+        if not status or status == 'Pendente':
+            data['status'] = 'Não visto'
+        voluntarios.append(data)
+    return voluntarios
+
+def update_voluntario_status(voluntario_id, novo_status):
+    """Atualiza o status de um voluntário ('Não visto', 'Em contato', 'Ativo')."""
+    if not is_valid_doc_id(voluntario_id):
+        return False
+    db = get_firestore_client()
+    if not db:
+        return False
+    doc_ref = db.collection('voluntarios').document(voluntario_id)
+    doc_ref.update({'status': novo_status})
+    return True
+
+def delete_voluntario(voluntario_id):
+    """Exclui um registro de voluntário."""
+    if not is_valid_doc_id(voluntario_id):
+        return False
+    db = get_firestore_client()
+    if not db:
+        return False
+    db.collection('voluntarios').document(voluntario_id).delete()
     return True
 
 # ==========================================
